@@ -47,6 +47,7 @@ func WithLabelMatchers(matchers ...*labels.Matcher) Option {
 
 func WithOffset(duration time.Duration) Option {
 	return func(vector *Builder) {
+		vector.OriginalOffset = duration
 		vector.Offset = duration
 	}
 }
@@ -54,7 +55,8 @@ func WithOffset(duration time.Duration) Option {
 func WithOffsetAsString(d string) Option {
 
 	return func(vector *Builder) {
-		vector.Offset = time.Duration(duration.MustParse(d))
+		vector.OriginalOffset = time.Duration(duration.MustParse(d))
+		vector.Offset = vector.OriginalOffset
 	}
 }
 
@@ -73,5 +75,28 @@ func WithAtEnd() Option {
 func WithAtSpecificTimeStamp(timestamp int64) Option {
 	return func(vector *Builder) {
 		vector.Timestamp = &timestamp
+	}
+}
+
+// WithSmoothed adds the smoothed modifier. It is mutually exclusive with anchored.
+func WithSmoothed() Option {
+	return func(vector *Builder) {
+		vector.Smoothed = true
+		vector.Anchored = false
+	}
+}
+
+// WithAnchored adds the anchored modifier. It is mutually exclusive with smoothed.
+func WithAnchored() Option {
+	return func(vector *Builder) {
+		vector.Anchored = true
+		vector.Smoothed = false
+	}
+}
+
+// WithOffsetExpr sets the offset as a duration expression, e.g. duration.Step().
+func WithOffsetExpr(expr *parser.DurationExpr) Option {
+	return func(vector *Builder) {
+		vector.OriginalOffsetExpr = expr
 	}
 }

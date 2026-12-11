@@ -59,13 +59,15 @@ func WithRangeAndStep(duration time.Duration, step time.Duration) Option {
 
 func WithOffset(duration time.Duration) Option {
 	return func(vector *Builder) {
+		vector.OriginalOffset = duration
 		vector.Offset = duration
 	}
 }
 
 func WithOffsetAsString(d string) Option {
 	return func(vector *Builder) {
-		vector.Offset = time.Duration(duration.MustParse(d))
+		vector.OriginalOffset = time.Duration(duration.MustParse(d))
+		vector.Offset = vector.OriginalOffset
 	}
 }
 
@@ -84,5 +86,23 @@ func WithAtEnd() Option {
 func WithAtSpecificTimeStamp(timestamp int64) Option {
 	return func(vector *Builder) {
 		vector.Timestamp = &timestamp
+	}
+}
+
+func WithRangeExpr(expr *parser.DurationExpr) Option {
+	return func(subquery *Builder) {
+		subquery.RangeExpr = expr
+	}
+}
+
+func WithStepExpr(expr *parser.DurationExpr) Option {
+	return func(subquery *Builder) {
+		subquery.StepExpr = expr
+	}
+}
+
+func WithOffsetExpr(expr *parser.DurationExpr) Option {
+	return func(subquery *Builder) {
+		subquery.OriginalOffsetExpr = expr
 	}
 }
