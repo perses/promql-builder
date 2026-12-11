@@ -1,9 +1,9 @@
 module github.com/perses/promql-builder
 
-go 1.27.1
+go 1.27.3
 
 require (
-	github.com/perses/perses v0.54.0
+	github.com/perses/perses v0.55.1
 	github.com/prometheus/common v0.74.0
 	github.com/prometheus/prometheus v0.317.0
 	github.com/stretchr/testify v1.12.1
@@ -20,7 +20,7 @@ require (
 	github.com/prometheus/client_golang v1.25.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/procfs v0.22.0 // indirect
-	github.com/sirupsen/logrus v1.9.4 // indirect
+	github.com/sirupsen/logrus v1.10.2 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/sys v0.50.0 // indirect
