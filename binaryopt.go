@@ -109,6 +109,10 @@ func (b *BinaryWithVectorMatching) FillRHS(v float64) *BinaryWithVectorMatching 
 	return b
 }
 
+func (b *BinaryWithVectorMatching) Fill(v float64) *BinaryWithVectorMatching {
+	return b.FillLHS(v).FillRHS(v)
+}
+
 func createBinaryOperation(itemType parser.ItemType, left parser.Expr, right parser.Expr) *BinaryBuilder {
 	b := &BinaryBuilder{
 		internal: &parser.BinaryExpr{
@@ -198,4 +202,16 @@ func TrimUpper(left parser.Expr, right parser.Expr) *BinaryBuilder {
 
 func TrimLower(left parser.Expr, right parser.Expr) *BinaryBuilder {
 	return createBinaryOperation(parser.TRIM_LOWER, left, right)
+}
+
+func BitAnd(left parser.Expr, right parser.Expr) *BinaryBuilder {
+	return createBinaryOperation(parser.BITAND, left, right)
+}
+
+func BitOr(left parser.Expr, right parser.Expr) *BinaryBuilder {
+	return createBinaryOperation(parser.BITOR, left, right)
+}
+
+func BitXor(left parser.Expr, right parser.Expr) *BinaryBuilder {
+	return createBinaryOperation(parser.BITXOR, left, right)
 }

@@ -50,17 +50,31 @@ func (b *Builder) String() string {
 	// Do not print the @ and offset twice.
 	offsetVal, atVal, preproc := vecSelector.OriginalOffset, vecSelector.Timestamp, vecSelector.StartOrEnd
 	vecSelector.OriginalOffset = 0
+	vecSelector.OriginalOffsetExpr = nil
 	vecSelector.Timestamp = nil
 	vecSelector.StartOrEnd = 0
+	anchored, smoothed := vecSelector.Anchored, vecSelector.Smoothed
+	vecSelector.Anchored = false
+	vecSelector.Smoothed = false
+
+	extended := ""
+	switch {
+	case anchored:
+		extended = " anchored"
+	case smoothed:
+		extended = " smoothed"
+	}
 
 	rangeAsString := ""
 	if len(b.RangeAsVariable) > 0 {
 		rangeAsString = b.RangeAsVariable
+	} else if b.InternalMatrix.RangeExpr != nil {
+		rangeAsString = b.InternalMatrix.RangeExpr.String()
 	} else {
 		rangeAsString = model.Duration(b.InternalMatrix.Range).String()
 	}
 
-	str := fmt.Sprintf("%s[%s]%s%s", vecSelector.String(), rangeAsString, at, offset)
+	str := fmt.Sprintf("%s[%s]%s%s%s", vecSelector.String(), rangeAsString, extended, at, offset)
 
 	vecSelector.OriginalOffset, vecSelector.Timestamp, vecSelector.StartOrEnd = offsetVal, atVal, preproc
 
@@ -72,6 +86,8 @@ func (b *Builder) atOffset() (string, string) {
 	vecSelector := b.InternalMatrix.VectorSelector.(*parser.VectorSelector)
 	offset := ""
 	switch {
+	case vecSelector.OriginalOffsetExpr != nil:
+		offset = fmt.Sprintf(" offset %s", vecSelector.OriginalOffsetExpr)
 	case vecSelector.OriginalOffset > time.Duration(0):
 		offset = fmt.Sprintf(" offset %s", model.Duration(vecSelector.OriginalOffset))
 	case vecSelector.OriginalOffset < time.Duration(0):
@@ -125,6 +141,13 @@ func WithRange(d time.Duration) Option {
 func WithRangeAsString(d string) Option {
 	return func(matrix *Builder) {
 		matrix.InternalMatrix.Range = time.Duration(duration.MustParse(d))
+	}
+}
+
+// WithRangeExpr sets the range as a duration expression, e.g. duration.Step().
+func WithRangeExpr(expr *parser.DurationExpr) Option {
+	return func(matrix *Builder) {
+		matrix.InternalMatrix.RangeExpr = expr
 	}
 }
 

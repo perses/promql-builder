@@ -63,7 +63,7 @@ func ValidateWithVars(expr parser.Expr, extraVars []string) (retErr error) {
 	rendered := expr.Pretty(0)
 	sanitized := substituteVars(rendered, extraVars)
 
-	p := parser.NewParser(parser.Options{})
+	p := parser.NewParser(parser.Options{EnableExperimentalFunctions: true, EnableBinopFillModifiers: true})
 	_, err := p.ParseExpr(sanitized)
 	if err != nil {
 		return fmt.Errorf("invalid PromQL expression: %w\nrendered: %s", err, strings.TrimSpace(rendered))

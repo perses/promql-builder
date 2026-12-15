@@ -154,6 +154,7 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 		copy := &parser.VectorSelector{
 			Name:                    e.Name,
 			OriginalOffset:          e.OriginalOffset,
+			OriginalOffsetExpr:      deepCopyDurationExpr(e.OriginalOffsetExpr),
 			Offset:                  e.Offset,
 			Timestamp:               e.Timestamp,
 			SkipHistogramBuckets:    e.SkipHistogramBuckets,
@@ -161,6 +162,8 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 			UnexpandedSeriesSet:     e.UnexpandedSeriesSet,
 			Series:                  e.Series,
 			BypassEmptyMatcherCheck: e.BypassEmptyMatcherCheck,
+			Anchored:                e.Anchored,
+			Smoothed:                e.Smoothed,
 			PosRange:                e.PosRange,
 		}
 		copy.LabelMatchers = make([]*labels.Matcher, len(e.LabelMatchers))
@@ -174,6 +177,7 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 		return &parser.MatrixSelector{
 			VectorSelector: DeepCopyExpr(e.VectorSelector).(*parser.VectorSelector),
 			Range:          e.Range,
+			RangeExpr:      deepCopyDurationExpr(e.RangeExpr),
 			EndPos:         e.EndPos,
 		}
 
@@ -183,6 +187,7 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 			InternalMatrix: &parser.MatrixSelector{
 				VectorSelector: DeepCopyExpr(e.InternalMatrix.VectorSelector).(*parser.VectorSelector),
 				Range:          e.InternalMatrix.Range,
+				RangeExpr:      deepCopyDurationExpr(e.InternalMatrix.RangeExpr),
 				EndPos:         e.InternalMatrix.EndPos,
 			},
 			RangeAsVariable: e.RangeAsVariable,
@@ -257,6 +262,7 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 	case *parser.NumberLiteral:
 		return &parser.NumberLiteral{
 			Val:      e.Val,
+			Duration: e.Duration,
 			PosRange: e.PosRange,
 		}
 
@@ -268,14 +274,17 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 
 	case *parser.SubqueryExpr:
 		return &parser.SubqueryExpr{
-			Expr:           DeepCopyExpr(e.Expr),
-			Range:          e.Range,
-			OriginalOffset: e.OriginalOffset,
-			Offset:         e.Offset,
-			Timestamp:      e.Timestamp,
-			StartOrEnd:     e.StartOrEnd,
-			Step:           e.Step,
-			EndPos:         e.EndPos,
+			Expr:               DeepCopyExpr(e.Expr),
+			Range:              e.Range,
+			RangeExpr:          deepCopyDurationExpr(e.RangeExpr),
+			OriginalOffset:     e.OriginalOffset,
+			OriginalOffsetExpr: deepCopyDurationExpr(e.OriginalOffsetExpr),
+			Offset:             e.Offset,
+			Timestamp:          e.Timestamp,
+			StartOrEnd:         e.StartOrEnd,
+			Step:               e.Step,
+			StepExpr:           deepCopyDurationExpr(e.StepExpr),
+			EndPos:             e.EndPos,
 		}
 
 	case *parser.ParenExpr:
@@ -296,9 +305,22 @@ func DeepCopyExpr(expr parser.Expr) parser.Expr {
 			Expr: DeepCopyExpr(e.Expr),
 		}
 
+	case *parser.DurationExpr:
+		return deepCopyDurationExpr(e)
+
 	default:
 		panic("unsupported expr type in DeepCopyExpr" + fmt.Sprintf("%T", e))
 	}
+}
+
+func deepCopyDurationExpr(d *parser.DurationExpr) *parser.DurationExpr {
+	if d == nil {
+		return nil
+	}
+	cp := *d
+	cp.LHS = DeepCopyExpr(d.LHS)
+	cp.RHS = DeepCopyExpr(d.RHS)
+	return &cp
 }
 
 func deepCopyVectorMatching(vm *parser.VectorMatching) *parser.VectorMatching {

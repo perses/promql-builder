@@ -133,15 +133,15 @@ func DaysInMonth(vector parser.Expr) *parser.Call {
 }
 
 func DaysOfMonth(vector parser.Expr) *parser.Call {
-	return NewFunction("days_of_month", vector)
+	return NewFunction("day_of_month", vector)
 }
 
 func DaysOfWeek(vector parser.Expr) *parser.Call {
-	return NewFunction("days_of_week", vector)
+	return NewFunction("day_of_week", vector)
 }
 
 func DaysOfYear(vector parser.Expr) *parser.Call {
-	return NewFunction("days_of_year", vector)
+	return NewFunction("day_of_year", vector)
 }
 
 func Deg(vector parser.Expr) *parser.Call {
@@ -382,4 +382,48 @@ func Vector(scalar float64) *parser.Call {
 
 func Year(vector parser.Expr) *parser.Call {
 	return NewFunction("year", vector)
+}
+
+func FirstOverTime[T RangeVectorBuilder](input T) *parser.Call {
+	return NewFunction("first_over_time", convertToExpr(input))
+}
+
+// Integral is an experimental function. The optional scalar is passed through only when given.
+func Integral[T RangeVectorBuilder](input T, scalar ...parser.Expr) *parser.Call {
+	return NewFunction("integral", append([]parser.Expr{convertToExpr(input)}, scalar...)...)
+}
+
+// StartTimestamp is an experimental function.
+func StartTimestamp(vector parser.Expr) *parser.Call {
+	return NewFunction("start_timestamp", vector)
+}
+
+// TsOfFirstOverTime is an experimental function.
+func TsOfFirstOverTime[T RangeVectorBuilder](input T) *parser.Call {
+	return NewFunction("ts_of_first_over_time", convertToExpr(input))
+}
+
+// TsOfLastOverTime is an experimental function.
+func TsOfLastOverTime[T RangeVectorBuilder](input T) *parser.Call {
+	return NewFunction("ts_of_last_over_time", convertToExpr(input))
+}
+
+// TsOfMaxOverTime is an experimental function.
+func TsOfMaxOverTime[T RangeVectorBuilder](input T) *parser.Call {
+	return NewFunction("ts_of_max_over_time", convertToExpr(input))
+}
+
+// TsOfMinOverTime is an experimental function.
+func TsOfMinOverTime[T RangeVectorBuilder](input T) *parser.Call {
+	return NewFunction("ts_of_min_over_time", convertToExpr(input))
+}
+
+// Negate returns the unary minus of the expression (-expr).
+// Binary expressions are wrapped in parentheses, as -a + b would mean (-a) + b.
+func Negate(expr parser.Expr) *parser.UnaryExpr {
+	switch expr.(type) {
+	case *parser.BinaryExpr, *BinaryBuilder, *BinaryWithVectorMatching:
+		expr = Parenthesis(expr)
+	}
+	return &parser.UnaryExpr{Op: parser.SUB, Expr: expr}
 }
