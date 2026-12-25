@@ -1,9 +1,9 @@
 module github.com/perses/promql-builder
 
-go 1.27.3
+go 1.27.5
 
 require (
-	github.com/perses/perses v0.55.1
+	github.com/perses/perses v0.55.2
 	github.com/prometheus/common v0.74.0
 	github.com/prometheus/prometheus v0.317.0
 	github.com/stretchr/testify v1.12.1
